@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#c9240f">
+  <title>Temprek — Pesan Favoritmu</title>
+  <link rel="icon" type="image/png" href="image/ikon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="topbar">Temprek — jajanan geprek favoritmu, siap dipesan!</div>
+  <header>
+    <nav class="nav">
+      <div class="brand"><div class="brand-mark">T</div>TEMPREK</div>
+      <a href="#menu">Menu</a><a href="#cara-pesan">Cara Pesan</a><a href="#checkout">Pemesanan</a>
+      <button class="cart-pill" onclick="document.querySelector('#checkout').scrollIntoView({behavior:'smooth'})">🛒 Keranjang (<span id="cart-count">0</span>)</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Gurih • Renyah • Nikmat</div>
+        <h1>Lagi pengen<br>Temprek?</h1>
+        <p>Pilih menu favoritmu, masukkan ke keranjang, lalu kirim pesanan langsung melalui WhatsApp. Praktis dan mudah!</p>
+        <a class="cta" href="#menu">Lihat Menu</a>
+      </div>
+       <img src="image/Naget 1.png" alt="naget 1.png" width="500" height="500">
+    </section>
+
+    <section id="menu">
+      <h2>Menu Temprek</h2>
+      <p class="sub">Pilih camilan yang kamu suka.</p>
+      <div class="menu-grid" id="menu-grid"></div>
+    </section>
+
+    <section class="info-row" id="cara-pesan">
+      <div class="info">📋<strong>1. Pilih menu</strong><span>Tambahkan makanan yang kamu inginkan ke keranjang.</span></div>
+      <div class="info">🛒<strong>2. Isi data pesanan</strong><span>Masukkan nama dan catatan jika ada.</span></div>
+      <div class="info">💬<strong>3. Konfirmasi WhatsApp</strong><span>Pesanan akan dikirim ke WhatsApp untuk dikonfirmasi penjual.</span></div>
+    </section>
+
+    <section class="checkout" id="checkout">
+      <h2>Keranjang & Pemesanan</h2>
+      <p class="sub">Periksa pesananmu sebelum dikirim.</p>
+      <div class="checkout-grid">
+        <div>
+          <h3>Pesanan kamu</h3>
+          <div class="cart-list" id="cart-list"></div>
+          <div class="total"><span>Total</span><span id="total">Rp0</span></div>
+        </div>
+        <div>
+          <h3>Data pemesan</h3>
+          <label for="customer-name">Nama pemesan *</label>
+          <input id="customer-name" type="text" placeholder="Masukkan nama kamu">
+          <label for="customer-phone">Nomor WhatsApp *</label>
+          <input id="customer-phone" type="tel" placeholder="Contoh: 081234567890">
+          <label for="order-type">Jenis pesanan</label>
+          <input id="order-type" type="text" value="Ambil langsung di tempat" readonly>
+          <label for="order-note">Catatan pesanan (opsional)</label>
+          <textarea id="order-note" placeholder="Contoh: sambal dipisah, tidak pedas, dll."></textarea>
+
+          <div class="payment-section">
+            <h3>💳 Metode Pembayaran</h3>
+            <p>Pilih cara pembayaran yang kamu inginkan.</p>
+            <div class="payment-options">
+              <label class="payment-card">
+                <input type="radio" name="payment-method" value="Tunai / COD" onchange="showPaymentInfo()">
+                <span class="payment-icon">💵</span>
+                <span><strong>Tunai / Bayar di Tempat</strong><small>Bayar saat mengambil pesanan di Temprek.</small></span>
+              </label>
+              <label class="payment-card">
+                <input type="radio" name="payment-method" value="Transfer Bank" onchange="showPaymentInfo()">
+                <span class="payment-icon">🏦</span>
+                <span><strong>Transfer Bank</strong><small>Detail rekening akan dikonfirmasi penjual melalui WhatsApp.</small></span>
+              </label>
+              <label class="payment-card">
+                <input type="radio" name="payment-method" value="QRIS" onchange="showPaymentInfo()">
+                <span class="payment-icon">📱</span>
+                <span><strong>QRIS</strong><small>Minta kode QRIS kepada penjual melalui WhatsApp.</small></span>
+              </label>
+            </div>
+            <div class="payment-info" id="payment-info" aria-live="polite">Silakan pilih salah satu metode pembayaran.</div>
+            <div class="proof-section" id="proof-section" hidden>
+              <label for="payment-proof">Bukti pembayaran (opsional)</label>
+              <input id="payment-proof" type="file" accept="image/*">
+              <small>Jika sudah membayar, pilih gambar bukti pembayaran. File perlu dikirim manual melalui WhatsApp.</small>
+            </div>
+          </div>
+
+          <button class="order-btn" onclick="sendOrder()">Kirim Pesanan via WhatsApp</button>
+          <p class="note">*Pesanan dan pembayaran akan dikonfirmasi oleh penjual melalui WhatsApp. Pembayaran belum diproses otomatis oleh website.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><strong>TEMPREK</strong><br>Terima kasih sudah memilih Temprek ❤️<br><span>Jam operasional: mulai pukul 12.00 sampai selesai</span></footer>
+
+  <script>
+    // GANTI nomor ini dengan nomor WhatsApp pemilik Temprek.
+    // Gunakan format kode negara tanpa tanda +, contoh 6281234567890.
+    const WHATSAPP_OWNER = "6287896610863";
+
+    // Silakan ubah/tambah menu sesuai daftar menu dan harga asli Temprek.
+    const products = [
+      {
+        id: 1,
+        name: "Kaki Naga",
+        price: 1000,
+        image: "image/kaki_naga.jpg"
+        
+      },
+      {
+        id:2, name:"Sukoi",
+        price:1000, 
+        image: "image/Sukoii.jpeg"
+      },
+      {
+        id:3,
+        name:"Basreng", 
+        price:1000, 
+        image: "image/basreng.jpg"
+      },
+      {
+         id:4, 
+        name:"Sosis",  
+        price:1000, 
+        image: "image/resep_sosis.jpg"
+      },
+      
+      {
+        id:5, 
+        name:"Tempura",  
+        price:1000, 
+        image: "image/tempura.jpg"
+      },
+      {
+        id:6, 
+        name:"Nugget Stick", 
+        price:1000, 
+        image: "image/nuget_stick.jpg"
+      },
+      {
+        id:7, 
+        name:"Nugget Mie", 
+        price:1000, 
+        image: "image/nugetmie.jpg"
+      },
+      {
+        id:8, 
+        name:"Nugget Ayam", 
+        price:1000, 
+        image: "image/nuget_ayam.jpg"
+      },
+      {
+        id:9, 
+        name:"Scallop", 
+        desc:"Kombinasi gorengan pilihan. Konfirmasi isi paket ke penjual.", 
+        price:1000, 
+        image: "image/scallops.jpg"
+      },
+      {
+        id:10, 
+        name:"Paket Hemat", 
+        desc:"Paket hemat berisi paket nugget dan nasi.", 
+        price:8000, 
+        image: "image/pakethemat.png"
+      },
+      {
+        id:11, 
+        name:"Paket Kenyang", desc:"Paket kenyang berisi nugget dan nasi porsi banyak yang mengenyangkan.", 
+        price:10000, 
+        image: "image/paketkenyang.png"
+      }
+    ];
+    const cart = {};
+
+    const rupiah = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+
+    function renderMenu(){
+      document.getElementById("menu-grid").innerHTML = products.map(p => `
+        <article class="product">
+          <div class="product-art"><img src="${p.image}" alt="${p.name}"></div>
+          <div class="product-body">
+            <h3>${p.name}</h3><p>${p.desc || "Camilan lezat favorit Temprek."}</p>
+            <div class="product-foot"><span class="price">${rupiah(p.price)}</span>
+              <button class="add" onclick="addToCart(${p.id})">+ Tambah</button></div>
+          </div>
+        </article>`).join("");
+    }
+    function addToCart(id){cart[id]=(cart[id]||0)+1;renderCart();}
+    function changeQty(id,delta){
+      cart[id]=(cart[id]||0)+delta;
+      if(cart[id]<=0) delete cart[id];
+      renderCart();
+    }
+    function renderCart(){
+      const entries=products.filter(p=>cart[p.id]);
+      const count=entries.reduce((s,p)=>s+cart[p.id],0);
+      const total=entries.reduce((s,p)=>s+p.price*cart[p.id],0);
+      document.getElementById("cart-count").textContent=count;
+      document.getElementById("total").textContent=rupiah(total);
+      document.getElementById("cart-list").innerHTML=entries.length?entries.map(p=>`
+        <div class="cart-item">
+          <div><strong>${p.name}</strong><small>${rupiah(p.price)} × ${cart[p.id]}</small></div>
+          <div class="qty"><button onclick="changeQty(${p.id},-1)">−</button><b>${cart[p.id]}</b><button onclick="changeQty(${p.id},1)">+</button></div>
+        </div>`).join(""):'<div class="empty">Keranjang masih kosong. Yuk, pilih menu dulu!</div>';
+    }
+    function showPaymentInfo() {
+      const selected = document.querySelector('input[name="payment-method"]:checked');
+      const info = document.getElementById("payment-info");
+      const proof = document.getElementById("proof-section");
+      if (!selected) return;
+
+      if (selected.value === "Tunai / COD") {
+        info.innerHTML = "<strong>💵 Tunai / Bayar di Tempat</strong><br>Bayar langsung kepada penjual saat mengambil pesanan.";
+        proof.hidden = true;
+      } else if (selected.value === "Transfer Bank") {
+        info.innerHTML = "<strong>🏦 Transfer Bank</strong><br>Silakan konfirmasi melalui WhatsApp untuk mendapatkan nomor rekening dan instruksi transfer.";
+        proof.hidden = false;
+      } else {
+        info.innerHTML = "<strong>📱 QRIS</strong><br>Silakan minta kode QRIS resmi kepada penjual melalui WhatsApp sebelum melakukan pembayaran.";
+        proof.hidden = false;
+      }
+    }
+
+    function sendOrder() {
+      const entries = products.filter(p => cart[p.id]);
+      if (!entries.length) {
+        alert("Keranjang kamu masih kosong. Pilih menu terlebih dahulu.");
+        return;
+      }
+
+      const name = document.getElementById("customer-name").value.trim();
+      const phone = document.getElementById("customer-phone").value.trim();
+      const note = document.getElementById("order-note").value.trim();
+      const payment = document.querySelector('input[name="payment-method"]:checked');
+      const proofInput = document.getElementById("payment-proof");
+
+      if (!name || !phone) {
+        alert("Mohon isi nama dan nomor WhatsApp terlebih dahulu.");
+        return;
+      }
+      if (!payment) {
+        alert("Silakan pilih metode pembayaran terlebih dahulu.");
+        return;
+      }
+
+      const total = entries.reduce((sum, p) => sum + p.price * cart[p.id], 0);
+      let message = "Halo Temprek, saya ingin memesan:\n\n";
+      message += `Nama: ${name}\n`;
+      message += `No. WhatsApp: ${phone}\n\n`;
+      entries.forEach(p => {
+        message += `- ${p.name} x ${cart[p.id]} = ${rupiah(p.price * cart[p.id])}\n`;
+      });
+      message += `\nTotal sementara: ${rupiah(total)}\n`;
+      message += "Jenis pesanan: Ambil langsung di tempat\n";
+      message += `Metode pembayaran: ${payment.value}\n`;
+      if (note) message += `Catatan: ${note}\n`;
+      if (payment.value !== "Tunai / COD" && proofInput.files.length > 0) {
+        message += `\nBukti pembayaran yang dipilih: ${proofInput.files[0].name}\n`;
+        message += "Saya akan melampirkan file bukti pembayaran secara manual di chat WhatsApp.\n";
+      }
+      message += "\nMohon konfirmasi pesanan dan instruksi pembayaran saya. Terima kasih.";
+
+      window.open(`https://wa.me/${WHATSAPP_OWNER}?text=${encodeURIComponent(message)}`, "_blank");
+    }
+
+    renderMenu();renderCart();
+  </script>
+</body>
+</html>
